@@ -26,7 +26,7 @@ export function getUserDetail(id) {
  */
 export function createUser(data) {
   return request({
-    url: '/auth/register',
+    url: '/admin/users',
     method: 'post',
     data
   })

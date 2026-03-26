@@ -100,16 +100,20 @@ public class RecognitionController {
     }
 
     /**
-     * 获取用户的识别记录（分页）
+     * 获取用户的识别记录（分页，支持筛选）
      */
     @GetMapping("/records")
     public Result<Page<RecognitionRecordDTO>> getRecords(
             @RequestHeader("Authorization") String authorization,
             @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "10") int size) {
+            @RequestParam(value = "size", defaultValue = "10") int size,
+            @RequestParam(value = "type", required = false) String type,
+            @RequestParam(value = "timeRange", required = false) Integer timeRange) {
         try {
             Long userId = getUserIdFromToken(authorization);
-            Page<RecognitionRecord> recordsPage = recognitionService.getUserRecords(userId, page, size);
+            
+            // 调用带筛选条件的服务方法
+            Page<RecognitionRecord> recordsPage = recognitionService.getUserRecords(userId, page, size, type, timeRange);
 
             // 转换为 DTO
             Page<RecognitionRecordDTO> dtoPage = recordsPage.map(record ->
@@ -143,9 +147,9 @@ public class RecognitionController {
         private String studentId;  // 学号
         private String name;       // 姓名
         private String imageUrl;
-        private String type;  // 对应前端的 type 字段
-        private String suggestion;
-        private String notice;  // 对应前端的 notice 字段
+        private String type;  // 垃圾类型
+        private String suggestion;  // 投放建议
+        private String note;  // 注意事项
         private Boolean success;
         private Integer pointsEarned;
         private LocalDateTime recognitionTime;

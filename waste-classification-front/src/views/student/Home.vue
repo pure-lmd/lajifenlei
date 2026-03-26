@@ -203,16 +203,19 @@ onMounted(async () => {
 
   // 加载最新活动
   try {
-    const activitiesRes = await getActivities({ status: 'active', limit: 3 })
-    activities.value = activitiesRes.data?.activities || []
+    // 获取所有活动，然后取前 3 个
+    const activitiesRes = await getActivities({ page: 1, limit: 3 })
+    const data = activitiesRes.data || activitiesRes
+    activities.value = data.activities || []
   } catch (error) {
     console.error('获取活动失败:', error)
   }
 
   // 加载知识推荐
   try {
-    const knowledgeRes = await getKnowledgeContents({ sort: 'hot', limit: 5 })
-    knowledgeList.value = knowledgeRes.data || []
+    const knowledgeRes = await getKnowledgeContents({ page: 1, limit: 5 })
+    const data = knowledgeRes.data || knowledgeRes
+    knowledgeList.value = data.contents || data || []
   } catch (error) {
     console.error('获取知识失败:', error)
   }

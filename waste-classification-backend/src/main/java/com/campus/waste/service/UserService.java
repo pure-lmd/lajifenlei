@@ -162,8 +162,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public Page<User> getAllUsers(String keyword, String className, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createTime"));
-        
-        if (keyword != null && !keyword.trim().isEmpty()) {
+
+        // 同时支持 keyword 和 className 筛选
+        if (keyword != null && !keyword.trim().isEmpty() && className != null && !className.trim().isEmpty()) {
+            return userRepository.findByStudentIdContainingOrNameContainingAndClassNameContaining(keyword, keyword, className, pageable);
+        } else if (keyword != null && !keyword.trim().isEmpty()) {
             return userRepository.findByStudentIdContainingOrNameContaining(keyword, keyword, pageable);
         } else if (className != null && !className.trim().isEmpty()) {
             return userRepository.findByClassNameContaining(className, pageable);
@@ -194,7 +197,7 @@ public class UserService {
      * 更新用户信息
      */
     @Transactional
-    public void updateUser(Long userId, String name, String className, String role) {
+    public void updateUser(Long userId, String name, String className, String role, String password) {
         User user = getUserById(userId);
         if (name != null) {
             user.setName(name);
@@ -205,6 +208,17 @@ public class UserService {
         if (role != null) {
             user.setRole(role);
         }
+        if (password != null && !password.trim().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(password));
+        }
+        userRepository.save(user);
+    }
+
+    /**
+     * 保存用户
+     */
+    @Transactional
+    public void saveUser(User user) {
         userRepository.save(user);
     }
 }

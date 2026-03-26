@@ -10,14 +10,14 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
-    
+
     @Value("${file.upload-dir:./uploads}")
     private String uploadDir;
-    
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // 映射/uploads/路径到本地 uploads 目录
-        registry.addResourceHandler("/uploads/**")
+        // 映射/uploads/和/api/uploads/路径到本地 uploads 目录
+        registry.addResourceHandler("/uploads/**", "/api/uploads/**")
                 .addResourceLocations("file:" + uploadDir + "/");
     }
 }

@@ -8,7 +8,7 @@
 - **JDK**: JDK 17
 - **数据库**: MySQL 8.0+
 - **缓存**: Redis
-- **对象存储**: MinIO
+- **文件存储**: 本地文件存储
 - **AI 识别**: 百度 AI 垃圾分类 API
 - **ORM**: Spring Data JPA
 - **认证**: JWT
@@ -25,6 +25,7 @@ waste-classification-backend/
 │   │   └── RedisConfig.java                   # Redis 配置
 │   ├── controller/                             # 控制器层
 │   │   ├── AuthController.java                # 认证控制器
+│   │   ├── AdminUserController.java           # 管理员用户控制器
 │   │   ├── RecognitionController.java         # 识别控制器
 │   │   ├── MallController.java                # 商城控制器
 │   │   ├── KnowledgeController.java           # 知识控制器
@@ -76,7 +77,6 @@ waste-classification-backend/
 - Maven 3.6+
 - MySQL 8.0+
 - Redis 6.0+
-- MinIO
 
 ### 2. 安装依赖
 
@@ -112,18 +112,22 @@ spring:
       port: 6379
 ```
 
-### 5. MinIO 配置
+### 5. 文件存储配置
 
-1. 启动 MinIO 服务
-2. 创建 bucket：`waste-classification`
-3. 修改 `application.yml` 中的 MinIO 配置：
+项目使用本地文件存储，上传的文件保存在 `./uploads` 目录下。
+
+可在 `application.yml` 中修改上传目录：
 ```yaml
-minio:
-  endpoint: http://localhost:9000
-  access-key: your_access_key
-  secret-key: your_secret_key
-  bucket-name: waste-classification
+file:
+  upload-dir: ./uploads
 ```
+
+支持的文件上传类型：
+- 垃圾识别图片：保存在 `./uploads/recognition/`
+- 商品图片：保存在 `./uploads/product/`
+- 知识封面图片：保存在 `./uploads/knowledge/`
+- 知识视频：保存在 `./uploads/video/`
+- 活动图片：保存在 `./uploads/activity/`
 
 ### 6. 百度 AI 配置
 
@@ -141,7 +145,23 @@ baidu-ai:
 mvn spring-boot:run
 ```
 
-应用将在 `http://localhost:8080/api` 启动
+应用将在 `http://localhost:8081/api` 启动
+
+### 注意事项
+
+1. 上传目录 `./uploads` 会自动创建，无需手动创建
+2. 确保应用对上传目录有读写权限
+3. 生产环境建议配置更大的文件上传限制
+
+## 默认账号
+
+- **管理员账号**:
+  - 账号：`admin`
+  - 密码：`admin123`
+
+- **学生账号**:
+  - 学号：`20260201`
+  - 密码：`123456`
 
 ## API 接口文档
 
@@ -149,6 +169,18 @@ mvn spring-boot:run
 
 - **POST** `/auth/login` - 用户登录
 - **POST** `/auth/register` - 用户注册
+
+### 用户管理接口（管理员）
+
+- **GET** `/admin/users` - 获取用户列表（分页，支持关键词和班级筛选）
+  - 参数：`keyword`（学号/姓名）, `className`（班级）, `page`, `limit`
+- **GET** `/admin/users/{id}` - 获取用户详情
+- **POST** `/admin/users` - 新增用户
+  - 参数：`studentId`, `name`, `password`, `className`, `role`
+- **PUT** `/admin/users/{id}` - 更新用户信息
+  - 参数：`name`, `className`, `role`, `password`（可选，不修改则留空）
+- **DELETE** `/admin/users/{id}` - 删除用户
+- **POST** `/admin/users/{id}/toggle-status` - 切换用户状态（禁用/启用）
 
 ### 垃圾识别接口
 
@@ -182,11 +214,7 @@ mvn spring-boot:run
 - **GET** `/activity/registrations` - 获取用户的报名记录
 - **GET** `/activity/registrations/list` - 获取活动的报名名单
 
-## 默认账号
 
-- **管理员账号**: 
-  - 学号：admin
-  - 密码：admin123
 
 ## 系统配置
 
@@ -229,9 +257,7 @@ system:
 
 1. 生产环境请修改 JWT 密钥
 2. 及时更新百度 AI 的 API Key
-3. 定期备份数据库和 MinIO 数据
+3. 定期备份上传的文件
 4. 建议开启 HTTPS 加密传输
 
-## 许可证
 
-本项目仅供学习和交流使用。

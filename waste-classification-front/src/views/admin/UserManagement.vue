@@ -53,12 +53,62 @@
         style="margin-top: 20px; justify-content: flex-end;"
       />
     </el-card>
+
+    <!-- 新增/编辑用户对话框 -->
+    <el-dialog
+      v-model="dialogVisible"
+      :title="isEdit ? '编辑用户' : '新增用户'"
+      width="500px"
+      :close-on-click-modal="false"
+    >
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="getRules"
+        label-width="80px"
+      >
+        <el-form-item label="学号" prop="studentId">
+          <el-input
+            v-model="form.studentId"
+            placeholder="请输入学号"
+            :disabled="isEdit"
+          />
+        </el-form-item>
+        <el-form-item label="姓名" prop="name">
+          <el-input v-model="form.name" placeholder="请输入姓名" />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input
+            v-model="form.password"
+            type="password"
+            :placeholder="isEdit ? '不修改请留空' : '请输入密码'"
+            show-password
+          />
+        </el-form-item>
+        <el-form-item label="班级" prop="className">
+          <el-input v-model="form.className" placeholder="请输入班级" />
+        </el-form-item>
+        <el-form-item label="角色" prop="role">
+          <el-radio-group v-model="form.role">
+            <el-radio label="STUDENT">学生</el-radio>
+            <el-radio label="ADMIN">管理员</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+          确定
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { getUserList, createUser, updateUser, deleteUser as apiDeleteUser } from '@/api/admin-user'
 
 const loading = ref(false)
 const users = ref([])
@@ -71,33 +121,132 @@ const pagination = reactive({
   total: 0
 })
 
-const loadUsers = () => {
-  loading.value = true
-  // 模拟数据
-  setTimeout(() => {
-    users.value = [
-      { id: 1, studentId: '2020001', name: '张三', className: '计算机 1 班', points: 1580, role: 'STUDENT' },
-      { id: 2, studentId: '2020002', name: '李四', className: '软件 2 班', points: 1420, role: 'STUDENT' },
-      { id: 3, studentId: '2020003', name: '王五', className: '网络 1 班', points: 1350, role: 'STUDENT' },
-      { id: 999, studentId: 'admin', name: '管理员', className: '', points: 0, role: 'ADMIN' }
+// 对话框相关
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+const submitLoading = ref(false)
+const formRef = ref(null)
+
+const form = reactive({
+  id: null,
+  studentId: '',
+  name: '',
+  password: '',
+  className: '',
+  role: 'STUDENT'
+})
+
+// 动态验证规则
+const getRules = computed(() => {
+  return {
+    studentId: [
+      { required: true, message: '请输入学号', trigger: 'blur' }
+    ],
+    name: [
+      { required: true, message: '请输入姓名', trigger: 'blur' }
+    ],
+    password: [
+      { required: !isEdit.value, message: '请输入密码', trigger: 'blur' },
+      { min: 6, message: '密码长度至少 6 位', trigger: 'blur' }
+    ],
+    role: [
+      { required: true, message: '请选择角色', trigger: 'change' }
     ]
-    pagination.total = users.value.length
+  }
+})
+
+const loadUsers = async () => {
+  loading.value = true
+  try {
+    const res = await getUserList({
+      keyword: keyword.value,
+      className: className.value,
+      page: pagination.page,
+      limit: pagination.pageSize
+    })
+    // 响应格式：{ code: 200, message: "success", data: { users: [...], total: 0 } }
+    users.value = res.data.users || []
+    pagination.total = res.data.total || 0
+  } catch (error) {
+    console.error('加载用户列表失败:', error)
+    ElMessage.error('加载用户列表失败')
+    users.value = []
+    pagination.total = 0
+  } finally {
     loading.value = false
-  }, 500)
+  }
 }
 
 const resetFilter = () => {
   keyword.value = ''
   className.value = ''
+  pagination.page = 1
   loadUsers()
 }
 
 const showAddDialog = () => {
-  ElMessage.info('新增用户功能待实现')
+  isEdit.value = false
+  form.id = null
+  form.studentId = ''
+  form.name = ''
+  form.password = ''
+  form.className = ''
+  form.role = 'STUDENT'
+  dialogVisible.value = true
+  // 重置表单验证
+  setTimeout(() => {
+    formRef.value?.clearValidate()
+  }, 0)
 }
 
 const showEditDialog = (row) => {
-  ElMessage.info('编辑用户功能待实现')
+  isEdit.value = true
+  form.id = row.id
+  form.studentId = row.studentId
+  form.name = row.name
+  form.password = ''
+  form.className = row.className || ''
+  form.role = row.role
+  dialogVisible.value = true
+  // 重置表单验证
+  setTimeout(() => {
+    formRef.value?.clearValidate()
+  }, 0)
+}
+
+const handleSubmit = async () => {
+  if (!await formRef.value.validate()) return
+
+  submitLoading.value = true
+
+  try {
+    // 编辑时，密码为空则不传递密码字段
+    const data = {
+      studentId: form.studentId,
+      name: form.name,
+      className: form.className,
+      role: form.role
+    }
+
+    if (!isEdit.value || (isEdit.value && form.password)) {
+      data.password = form.password
+    }
+
+    if (isEdit.value) {
+      await updateUser(form.id, data)
+      ElMessage.success('更新成功')
+    } else {
+      await createUser(data)
+      ElMessage.success('创建成功')
+    }
+
+    dialogVisible.value = false
+    loadUsers()
+  } catch (error) {
+    console.error('提交失败:', error)
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 const deleteUser = (id) => {
@@ -105,9 +254,14 @@ const deleteUser = (id) => {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    ElMessage.success('删除成功')
-    loadUsers()
+  }).then(async () => {
+    try {
+      await apiDeleteUser(id)
+      ElMessage.success('删除成功')
+      loadUsers()
+    } catch (error) {
+      console.error('删除失败:', error)
+    }
   }).catch(() => {})
 }
 

@@ -43,16 +43,20 @@
             <div class="card-header">
               <span>积分明细</span>
               <el-select v-model="filterType" placeholder="全部类型" clearable size="default" @change="loadRecords">
-                <el-option label="每日打卡" value="checkin" />
-                <el-option label="分类答题" value="quiz" />
-                <el-option label="识别垃圾" value="recognition" />
-                <el-option label="商品兑换" value="exchange" />
+                <el-option label="每日打卡" value="CHECK_IN" />
+                <el-option label="分类答题" value="QUIZ" />
+                <el-option label="识别垃圾" value="RECOGNITION" />
+                <el-option label="商品兑换" value="EXCHANGE" />
               </el-select>
             </div>
           </template>
           
           <el-table :data="records" v-loading="loading" style="width: 100%">
-            <el-table-column prop="source" label="来源" width="120" />
+            <el-table-column prop="type" label="来源" width="120">
+              <template #default="{ row }">
+                {{ getSourceText(row.type) }}
+              </template>
+            </el-table-column>
             <el-table-column prop="points" label="积分" width="80">
               <template #default="{ row }">
                 <span :style="{ color: row.points > 0 ? '#67C23A' : '#F56C6C' }">
@@ -60,9 +64,9 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column prop="time" label="时间" width="180">
+            <el-table-column prop="createTime" label="时间" width="180">
               <template #default="{ row }">
-                {{ formatDate(row.time) }}
+                {{ formatDate(row.createTime) }}
               </template>
             </el-table-column>
             <el-table-column prop="description" label="描述" min-width="150" show-overflow-tooltip />
@@ -112,6 +116,16 @@ const formatDate = (date) => {
   return d.toLocaleString('zh-CN', { hour12: false })
 }
 
+const getSourceText = (type) => {
+  const typeMap = {
+    'CHECK_IN': '每日打卡',
+    'QUIZ': '分类答题',
+    'RECOGNITION': '识别垃圾',
+    'EXCHANGE': '商品兑换'
+  }
+  return typeMap[type] || type
+}
+
 const loadRecords = async () => {
   loading.value = true
 
@@ -123,6 +137,7 @@ const loadRecords = async () => {
     }
 
     const res = await getPointsRecords(params)
+    // 响应格式：{ code: 200, message: "success", data: { records: [...], total: 0 } }
     records.value = res.data.records || []
     pagination.total = res.data.total || 0
   } catch (error) {
@@ -135,6 +150,7 @@ const loadRecords = async () => {
 onMounted(async () => {
   try {
     const balanceRes = await getPointsBalance()
+    // 响应格式：{ code: 200, message: "success", data: 48 }
     pointsStore.setBalance(balanceRes.data)
   } catch (error) {
     console.error('获取积分失败:', error)
@@ -142,7 +158,8 @@ onMounted(async () => {
 
   try {
     const statsRes = await getPointsStats()
-    if (statsRes.data) {
+    // 响应格式：{ code: 200, message: "success", data: { checkInDays, totalGained, totalSpent } }
+    if (statsRes && statsRes.data) {
       stats.checkInDays = statsRes.data.checkInDays || 0
       stats.totalGained = statsRes.data.totalGained || 0
       stats.totalSpent = statsRes.data.totalSpent || 0

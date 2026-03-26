@@ -273,17 +273,17 @@ const handleCheckIn = async () => {
   try {
     const res = await dailyCheckIn()
     pointsStore.addRecord({
-      points: res.data.points,
+      points: res.points,
       source: '每日打卡',
       time: new Date().toISOString()
     })
     try {
       const balanceRes = await getPointsBalance()
-      pointsStore.setBalance(balanceRes.data)
+      pointsStore.setBalance(balanceRes)
     } catch (e) {
       console.error('获取积分失败:', e)
     }
-    ElMessage.success('打卡成功！获得 ' + res.data.points + ' 积分')
+    ElMessage.success('打卡成功！获得 ' + res.points + ' 积分')
     hasCheckedIn.value = true
     window.location.reload()
   } catch (error) {
@@ -295,7 +295,7 @@ const handleCheckIn = async () => {
 const loadQuestions = async () => {
   try {
     const res = await getQuizQuestions({ limit: 5 })
-    questions.value = res.data
+    questions.value = res.questions || res
     currentQuestionIndex.value = 0
     quizAnswers.value = []
   } catch (error) {
@@ -309,18 +309,18 @@ const submitAnswer = async () => {
     ElMessage.warning('请选择答案')
     return
   }
-  
+
   quizAnswers.value.push({
     questionId: questions.value[currentQuestionIndex.value].id,
     answer: selectedAnswer.value
   })
-  
+
   if (currentQuestionIndex.value >= questions.value.length - 1) {
     try {
       const res = await submitQuiz({ answers: quizAnswers.value })
-      ElMessage.success('答题完成！获得 ' + res.data.points + ' 积分')
+      ElMessage.success('答题完成！获得 ' + res.points + ' 积分')
       pointsStore.addRecord({
-        points: res.data.points,
+        points: res.points,
         source: '分类答题',
         time: new Date().toISOString()
       })
@@ -376,12 +376,19 @@ onMounted(async () => {
 
   .preview-area {
     margin-top: 20px;
+    width: 100%;
 
     .preview-image {
       width: 100%;
-      max-height: 300px;
+      height: 300px;
       border-radius: 4px;
       display: block;
+      
+      :deep(.el-image__inner) {
+        object-fit: contain;
+        max-width: 100%;
+        max-height: 100%;
+      }
     }
 
     .image-error {

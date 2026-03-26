@@ -100,17 +100,19 @@ const getStatusText = (status) => {
 
 const loadActivities = async () => {
   loading.value = true
-  
+
   try {
     const params = {
       page: pagination.page,
       limit: pagination.pageSize,
       status: filterStatus.value || undefined
     }
-    
+
     const res = await getActivities(params)
-    activities.value = res.data.activities || []
-    pagination.total = res.data.total || 0
+    // 后端返回格式：{ code: 200, message: 'success', data: { activities: [...], total: X } }
+    const data = res.data || res
+    activities.value = data.activities || []
+    pagination.total = data.total || 0
   } catch (error) {
     console.error('加载活动失败:', error)
   } finally {
@@ -128,48 +130,49 @@ onMounted(() => {
   .filter-form {
     margin-bottom: 20px;
   }
-  
+
   .activity-list {
     .activity-item {
       padding: 20px 0;
       border-bottom: 1px solid #f0f0f0;
-      
+
       &:last-child {
         border-bottom: none;
       }
-      
+
       .activity-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         margin-bottom: 15px;
-        
+
         .activity-title {
           font-size: 18px;
           font-weight: bold;
-          color: #303133;
+          color: #ffffff;
+          text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
         }
       }
-      
+
       .activity-info {
         display: flex;
         gap: 20px;
-        color: #606266;
+        color: #b0c0e0;
         font-size: 14px;
         margin-bottom: 15px;
-        
+
         span {
           display: flex;
           align-items: center;
-          
+
           .el-icon {
             margin-right: 4px;
           }
         }
       }
-      
+
       .activity-desc {
-        color: #606266;
+        color: #f0f5ff;
         line-height: 1.6;
         margin-bottom: 15px;
         overflow: hidden;

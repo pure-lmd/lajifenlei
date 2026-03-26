@@ -180,8 +180,9 @@ onMounted(() => {
 
   h1 {
     font-size: 24px;
-    color: #303133;
+    color: #ffffff;
     margin-bottom: 15px;
+    text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
   }
 
   .poster-image {
@@ -200,7 +201,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     gap: 15px;
-    color: #606266;
+    color: #b0c0e0;
 
     span {
       display: flex;
@@ -214,11 +215,16 @@ onMounted(() => {
 
   .content-body {
     line-height: 1.8;
-    color: #303133;
+    color: #f0f5ff;
 
     h3 {
-      color: #303133;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
       margin-bottom: 10px;
+    }
+
+    p {
+      color: #f0f5ff;
     }
   }
 

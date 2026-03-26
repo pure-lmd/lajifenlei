@@ -154,7 +154,17 @@ router.beforeEach((to, from, next) => {
   document.title = to.meta.title ? `${to.meta.title} - 校园智能垃圾分类平台` : '校园智能垃圾分类平台'
 
   const token = localStorage.getItem('token')
-  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}')
+  
+  // 安全地解析 userInfo
+  let userInfo = {}
+  try {
+    const userInfoStr = localStorage.getItem('userInfo')
+    if (userInfoStr) {
+      userInfo = JSON.parse(userInfoStr)
+    }
+  } catch (e) {
+    console.error('解析 userInfo 失败:', e)
+  }
 
   // Mock 模式下，如果没有 token，自动使用测试账号登录
   if (!token && to.name !== 'Register') {

@@ -202,6 +202,58 @@ const mockRequest = async (config) => {
     return successResponse({ message: '取消成功' })
   }
 
+  // 管理员商品相关 API
+  if (url === '/mall/admin/products' && method === 'get') {
+    return successResponse(mock.products)
+  }
+
+  if (url === '/mall/admin/product' && method === 'post') {
+    const newProduct = {
+      id: data.id || Date.now(),
+      name: data.name,
+      type: data.type,
+      requiredPoints: data.requiredPoints,
+      stock: data.stock,
+      description: data.description,
+      imageUrl: data.imageUrl,
+      enabled: data.enabled !== undefined ? data.enabled : true
+    }
+    if (!data.id) {
+      mock.products.push(newProduct)
+    } else {
+      const index = mock.products.findIndex(p => p.id === data.id)
+      if (index !== -1) {
+        mock.products[index] = newProduct
+      }
+    }
+    return successResponse(newProduct)
+  }
+
+  if (url.startsWith('/mall/admin/product/') && method === 'delete') {
+    const id = parseInt(url.split('/').pop())
+    mock.products = mock.products.filter(p => p.id !== id)
+    return successResponse({ message: '删除成功' })
+  }
+
+  if (url === '/mall/admin/product/status' && method === 'put') {
+    const product = mock.products.find(p => p.id === data.id)
+    if (product) {
+      product.enabled = data.enabled
+      return successResponse({ message: '状态更新成功' })
+    }
+    throw new Error('商品不存在')
+  }
+
+  if (url === '/mall/admin/upload/image' && method === 'post') {
+    // 模拟图片上传，返回一个占位图 URL
+    const file = data instanceof FormData ? data.get('file') : null
+    if (file) {
+      const url = URL.createObjectURL(file)
+      return successResponse({ url, filename: file.name })
+    }
+    throw new Error('上传失败')
+  }
+
   // 识别相关 API
   if (url === '/recognition/upload' && method === 'post') {
     const types = ['可回收物', '厨余垃圾', '有害垃圾', '其他垃圾']
@@ -240,7 +292,16 @@ const mockRequest = async (config) => {
   }
 
   if (url === '/admin/users' && method === 'get') {
-    return successResponse({ users: mock.users, total: mock.users.length })
+    const page = parseInt(params?.page) || 1
+    const limit = parseInt(params?.limit) || 10
+    const start = (page - 1) * limit
+    const end = start + limit
+    const filtered = mock.users.filter(u => {
+      const matchKeyword = !params?.keyword || u.studentId?.includes(params.keyword) || u.name?.includes(params.keyword)
+      const matchClass = !params?.className || u.className?.includes(params.className)
+      return matchKeyword && matchClass
+    })
+    return successResponse({ users: filtered.slice(start, end), total: filtered.length })
   }
 
   throw new Error('Mock API 未实现：' + url)
@@ -265,20 +326,17 @@ request.interceptors.request.use(
 request.interceptors.response.use(
   response => {
     const res = response.data
-    if (res.code !== 200) {
-      ElMessage.error(res.message || '请求失败')
-      if (res.code === 401) {
-        localStorage.removeItem('token')
-        localStorage.removeItem('userInfo')
-        router.push('/login')
-      }
-      return Promise.reject(new Error(res.message || '请求失败'))
-    }
+    // 直接返回完整响应，让调用者处理
     return res
   },
   error => {
     console.error('响应错误:', error)
-    ElMessage.error(error.message || '网络错误')
+    // 只在有响应时显示错误消息
+    if (error.response && error.response.data && error.response.data.message) {
+      ElMessage.error(error.response.data.message || '网络错误')
+    } else {
+      ElMessage.error(error.message || '网络错误')
+    }
     return Promise.reject(error)
   }
 )

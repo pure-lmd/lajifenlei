@@ -74,15 +74,34 @@ public class RecognitionService {
     }
     
     /**
-     * 获取用户的识别记录（分页）
+     * 获取用户的识别记录（分页，支持筛选）
      */
     @Transactional(readOnly = true)
-    public Page<RecognitionRecord> getUserRecords(Long userId, int page, int size) {
+    public Page<RecognitionRecord> getUserRecords(Long userId, int page, int size, String type, Integer timeRange) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("用户不存在"));
-        
+
+        LocalDateTime startTime = null;
+        if (timeRange != null) {
+            startTime = LocalDateTime.now().minusDays(timeRange);
+        }
+
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "recognitionTime"));
-        return recognitionRecordRepository.findByUser(user, pageable);
+        
+        // 根据条件筛选
+        if (type != null && !type.isEmpty() && startTime != null) {
+            // 同时按类型和时间筛选
+            return recognitionRecordRepository.findByUserIdAndWasteTypeAndRecognitionTimeAfter(userId, type, startTime, pageable);
+        } else if (type != null && !type.isEmpty()) {
+            // 只按类型筛选
+            return recognitionRecordRepository.findByUserIdAndWasteType(userId, type, pageable);
+        } else if (startTime != null) {
+            // 只按时间筛选
+            return recognitionRecordRepository.findByUserIdAndRecognitionTimeAfter(userId, startTime, pageable);
+        } else {
+            // 无筛选条件
+            return recognitionRecordRepository.findByUser(user, pageable);
+        }
     }
     
     /**

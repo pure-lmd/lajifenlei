@@ -175,7 +175,13 @@ public class KnowledgeController {
             if (!isAdmin(userId)) {
                 return Result.error("无权限操作");
             }
-            
+
+            System.out.println("=== 接收到的内容数据 ===");
+            System.out.println("标题：" + content.getTitle());
+            System.out.println("分类：" + content.getCategory());
+            System.out.println("封面图片：" + content.getCoverImage());
+            System.out.println("内容：" + content.getContent());
+
             KnowledgeContent savedContent = knowledgeService.saveContent(content);
             return Result.success(savedContent);
         } catch (Exception e) {

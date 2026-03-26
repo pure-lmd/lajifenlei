@@ -21,4 +21,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> findByStudentIdContainingOrNameContaining(String studentId, String name, Pageable pageable);
 
     Page<User> findByClassNameContaining(String className, Pageable pageable);
+
+    Page<User> findByStudentIdContainingOrNameContainingAndClassNameContaining(String studentId, String name, String className, Pageable pageable);
 }

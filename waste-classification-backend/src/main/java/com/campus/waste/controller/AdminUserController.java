@@ -96,8 +96,32 @@ public class AdminUserController {
             String name = request.get("name");
             String className = request.get("className");
             String role = request.get("role");
-            
-            userService.updateUser(id, name, className, role);
+            String password = request.get("password");
+
+            userService.updateUser(id, name, className, role, password);
+            return Result.success();
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
+    }
+
+    /**
+     * 新增用户
+     */
+    @PostMapping
+    public Result<?> createUser(@RequestBody Map<String, String> request) {
+        try {
+            String studentId = request.get("studentId");
+            String name = request.get("name");
+            String password = request.get("password");
+            String className = request.get("className");
+            String role = request.get("role");
+
+            if (studentId == null || name == null || password == null) {
+                return Result.error("必填信息不能为空");
+            }
+
+            userService.register(studentId, name, password, className, role);
             return Result.success();
         } catch (Exception e) {
             return Result.error(e.getMessage());

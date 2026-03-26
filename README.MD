@@ -18,6 +18,7 @@
 ### 后端
 - Spring Boot
 - Redis（缓存）
+- 本地文件存储
 - 百度 AI API（垃圾识别）
 
 ## 项目结构
@@ -30,11 +31,10 @@ biyeshixi/
 └── README.MD
 ```
 
+
 ## 快速开始
 
-### 前端运行（Mock 数据模式 - 无需后端）
-
-前端已配置为 **Mock 数据模式**，可以独立运行测试，无需后端服务。
+### 前端运行
 
 ```bash
 # 进入前端目录
@@ -53,21 +53,47 @@ npm run build
 npm run preview
 ```
 
-**访问地址**: http://localhost:3000
+**前端访问地址**: http://localhost:3000
 
-### 测试账号
+### 后端运行
 
-#### 学生账号
-- **学号**: `2020001`
-- **密码**: `123456`
+```bash
+# 进入后端目录
+cd waste-classification-backend
 
-#### 管理员账号
-- **账号**: `admin`
-- **密码**: `admin123`
+# 安装依赖（首次运行）
+mvn clean install
 
-### 后端运行（可选）
+# 启动后端服务
+mvn spring-boot:run
+```
 
-如需连接真实后端服务，请参考后端项目的 README 文档。
+**后端 API 地址**: http://localhost:8081/api
+
+### 环境要求
+
+- JDK 17+
+- Maven 3.6+
+- Node.js 16+
+- MySQL 8.0+
+- Redis 6.0+
+
+### 配置说明
+
+1. **数据库配置**：修改 `waste-classification-backend/src/main/resources/application.yml` 中的数据库连接信息
+2. **Redis 配置**：修改 `application.yml` 中的 Redis 连接信息
+3. **百度 AI 配置**：在 [百度 AI 开放平台](https://cloud.baidu.com/) 创建应用，获取 API Key 后配置到 `application.yml`
+4. **文件存储**：项目使用本地文件存储，上传文件保存在 `./uploads` 目录
+
+### 默认账号
+
+- **管理员账号**:
+  - 账号：`admin`
+  - 密码：`admin123`
+
+- **学生账号**:
+  - 学号：`20260201`
+  - 密码：`123456`
 
 ## 功能模块
 
@@ -93,23 +119,10 @@ npm run preview
 
 ## 开发说明
 
-<!-- ### Mock 数据模式
-
-前端默认使用 Mock 数据模式，所有 API 请求返回模拟数据，便于前端独立开发和测试。
-
-Mock 数据位于 `src/utils/mock.js`，包含：
-- 模拟用户数据
-- 模拟知识内容
-- 模拟活动数据
-- 模拟积分商品
-- 模拟积分记录
-- 模拟订单数据
-- 模拟识别记录
-- 模拟答题题目 -->
 
 ### 切换后端模式
 
-如需连接真实后端服务，修改 `vite.config.js`：
+连接真实后端服务，修改 `vite.config.js`：
 
 ```javascript
 define: {

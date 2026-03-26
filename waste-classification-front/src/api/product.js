@@ -107,3 +107,16 @@ export function deliverOrder(orderId) {
     data: { orderId }
   })
 }
+
+/**
+ * 上传图片
+ */
+export function uploadImage(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: '/mall/admin/upload/image',
+    method: 'post',
+    data: formData
+  })
+}

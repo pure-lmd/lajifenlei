@@ -117,7 +117,7 @@ npm run preview
 
 项目使用 Vite 代理转发 API 请求到后端服务器。默认配置：
 
-- 开发环境：`http://localhost:8080`
+- 开发环境：`http://localhost:8081`
 - 生产环境：根据实际部署配置
 
 如需修改后端 API 地址，请编辑 `vite.config.js` 中的 proxy 配置。
@@ -125,7 +125,7 @@ npm run preview
 ## 注意事项
 
 1. 确保 Node.js 版本 >= 16
-2. 确保后端服务已启动并运行在 8080 端口
+2. 确保后端服务已启动并运行在 8081 端口
 3. 首次运行前请先安装所有依赖
 4. 建议使用 Chrome、Edge 或 Firefox 浏览器
 

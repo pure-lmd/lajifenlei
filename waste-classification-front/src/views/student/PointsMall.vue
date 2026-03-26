@@ -153,7 +153,8 @@ const loadProducts = async () => {
 
   try {
     const res = await getProducts()
-    products.value = res.data || []
+    // 后端返回格式：{ code: 200, message: 'success', data: [...] }
+    products.value = Array.isArray(res) ? res : (res.data || [])
     pagination.total = products.value.length
   } catch (error) {
     console.error('加载商品失败:', error)

@@ -163,8 +163,20 @@ public class PointsService {
     public Page<PointsRecord> getUserRecords(Long userId, int page, int size) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("用户不存在"));
-        
-        return pointsRecordRepository.findByUser(user, 
+
+        return pointsRecordRepository.findByUser(user,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createTime")));
+    }
+
+    /**
+     * 获取用户的积分记录（按类型筛选）
+     */
+    @Transactional(readOnly = true)
+    public Page<PointsRecord> getUserRecordsByType(Long userId, String type, int page, int size) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("用户不存在"));
+
+        return pointsRecordRepository.findByUserAndType(user, type,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createTime")));
     }
     

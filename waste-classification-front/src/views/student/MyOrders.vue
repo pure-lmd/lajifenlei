@@ -69,7 +69,7 @@ const loadOrders = async () => {
   loading.value = true
   try {
     const res = await getMyOrders({ page: 1, limit: 50 })
-    orders.value = res.data.orders || []
+    orders.value = res.orders || []
   } catch (error) {
     console.error('加载订单失败:', error)
   } finally {

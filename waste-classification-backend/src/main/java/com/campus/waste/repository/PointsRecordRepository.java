@@ -14,8 +14,10 @@ import java.util.List;
  */
 @Repository
 public interface PointsRecordRepository extends JpaRepository<PointsRecord, Long> {
-    
+
     Page<PointsRecord> findByUser(User user, Pageable pageable);
-    
+
+    Page<PointsRecord> findByUserAndType(User user, String type, Pageable pageable);
+
     List<PointsRecord> findByUserIdOrderByCreateTimeDesc(Long userId);
 }

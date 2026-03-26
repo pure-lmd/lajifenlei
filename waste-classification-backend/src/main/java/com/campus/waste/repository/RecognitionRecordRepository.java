@@ -15,10 +15,20 @@ import java.util.List;
  */
 @Repository
 public interface RecognitionRecordRepository extends JpaRepository<RecognitionRecord, Long> {
-    
+
     Page<RecognitionRecord> findByUser(User user, Pageable pageable);
-    
+
     List<RecognitionRecord> findByUserIdOrderByRecognitionTimeDesc(Long userId);
-    
+
     Page<RecognitionRecord> findByUserIdAndRecognitionTimeAfter(Long userId, LocalDateTime time, Pageable pageable);
+    
+    /**
+     * 按垃圾类型筛选
+     */
+    Page<RecognitionRecord> findByUserIdAndWasteType(Long userId, String type, Pageable pageable);
+    
+    /**
+     * 按垃圾类型和时间筛选
+     */
+    Page<RecognitionRecord> findByUserIdAndWasteTypeAndRecognitionTimeAfter(Long userId, String type, LocalDateTime time, Pageable pageable);
 }

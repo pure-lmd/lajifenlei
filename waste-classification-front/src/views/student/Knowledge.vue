@@ -32,6 +32,14 @@
         <el-col :span="12" v-for="item in knowledgeList" :key="item.id">
           <el-card class="knowledge-item" shadow="hover" @click="$router.push(`/student/knowledge/${item.id}`)">
             <div class="knowledge-content">
+              <!-- 封面图片 -->
+              <div v-if="item.coverImage" class="knowledge-cover">
+                <el-image
+                  :src="item.coverImage"
+                  fit="cover"
+                  class="cover-img"
+                />
+              </div>
               <el-tag :type="getCategoryType(item.category)" size="small" style="margin-bottom: 10px;">
                 {{ item.category }}
               </el-tag>
@@ -128,24 +136,40 @@ onMounted(() => {
     align-items: center;
     justify-content: space-between;
   }
-  
+
   .knowledge-item {
     margin-bottom: 20px;
     cursor: pointer;
     transition: all 0.3s;
-    
+
     &:hover {
       transform: translateY(-5px);
     }
-    
+
     .knowledge-content {
+      .knowledge-cover {
+        margin-bottom: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1a1f3a;
+
+        .cover-img {
+          width: 100%;
+          height: 250px;
+          object-fit: contain;
+        }
+      }
+
       .knowledge-title {
         font-size: 16px;
         font-weight: bold;
         color: #ffffff;
         margin-bottom: 10px;
       }
-      
+
       .knowledge-desc {
         color: #f0f5ff;
         font-size: 14px;
@@ -156,17 +180,17 @@ onMounted(() => {
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
       }
-      
+
       .knowledge-meta {
         font-size: 12px;
-        color: #999;
+        color: #bbb;
         display: flex;
         gap: 15px;
-        
+
         span {
           display: flex;
           align-items: center;
-          
+
           .el-icon {
             margin-right: 4px;
           }

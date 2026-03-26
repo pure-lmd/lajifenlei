@@ -76,17 +76,24 @@ public class PointsController {
     public Result<Map<String, Object>> getRecords(
             @RequestHeader("Authorization") String authorization,
             @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "limit", defaultValue = "10") int limit) {
+            @RequestParam(value = "limit", defaultValue = "10") int limit,
+            @RequestParam(value = "type", required = false) String type) {
         try {
             Long userId = getUserIdFromToken(authorization);
-            Page<PointsRecord> recordsPage = pointsService.getUserRecords(userId, page - 1, limit);
+            Page<PointsRecord> recordsPage;
             
+            if (type != null && !type.isEmpty()) {
+                recordsPage = pointsService.getUserRecordsByType(userId, type, page - 1, limit);
+            } else {
+                recordsPage = pointsService.getUserRecords(userId, page - 1, limit);
+            }
+
             Map<String, Object> result = new HashMap<>();
             result.put("records", recordsPage.getContent());
             result.put("total", recordsPage.getTotalElements());
             result.put("page", page);
             result.put("limit", limit);
-            
+
             return Result.success(result);
         } catch (Exception e) {
             return Result.error(e.getMessage());

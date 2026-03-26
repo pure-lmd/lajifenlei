@@ -142,14 +142,15 @@ const loadRecords = async () => {
     const params = {
       page: pagination.page - 1, // 后端从 0 开始
       size: pagination.pageSize,
-      timeRange: filterForm.timeRange !== 'all' ? filterForm.timeRange : undefined,
+      timeRange: filterForm.timeRange !== 'all' ? parseInt(filterForm.timeRange) : undefined,
       type: filterForm.type || undefined
     }
 
     const res = await getRecognitionRecords(params)
-    // 后端 Page 对象返回的格式：{ content: [...], totalElements, totalPages, number, size }
-    records.value = res.data.content || []
-    pagination.total = res.data.totalElements || 0
+    // 响应格式：{ code: 200, message: "success", data: { content: [...], totalElements: 0 } }
+    const pageData = res.data || res
+    records.value = pageData.content || []
+    pagination.total = pageData.totalElements || 0
   } catch (error) {
     console.error('加载记录失败:', error)
   } finally {

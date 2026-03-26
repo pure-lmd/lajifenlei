@@ -177,45 +177,45 @@ const handleRegister = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #0a0e27 0%, #050818 100%);
 }
 
 .register-box {
   width: 420px;
   padding: 40px;
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 10px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-  
+  box-shadow: 0 10px 40px rgba(0, 245, 255, 0.15);
+
   .register-header {
     text-align: center;
     margin-bottom: 30px;
-    
+
     .el-icon {
       font-size: 50px;
-      color: #409EFF;
+      color: #00f5ff;
       margin-bottom: 10px;
     }
-    
+
     h1 {
       font-size: 24px;
-      color: #333;
+      color: #0a0e27;
       margin: 0;
     }
   }
-  
+
   .register-form {
     .el-form-item {
       margin-bottom: 20px;
     }
   }
-  
+
   .register-footer {
     text-align: center;
     margin-top: 20px;
-    
+
     a {
-      color: #409EFF;
+      color: #7b2ff7;
       text-decoration: none;
       margin-left: 8px;
       
