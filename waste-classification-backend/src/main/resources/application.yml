@@ -1,0 +1,76 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: waste-classification
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/waste_classification?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+# 文件上传配置
+file:
+  upload-dir: ./uploads
+
+# # MinIO 配置
+# minio:
+#   endpoint: http://localhost:9000
+#   access-key: minioadmin
+#   secret-key: minioadmin
+#   bucket-name: waste-classification
+
+# 百度 AI 配置
+baidu-ai:
+  app-id: 122556072
+  api-key: 7ZDS812Et0CKiAgXBho0VUyc
+  secret-key: WgIuDorOBY0GjyWvVHeGEr34tpZ3Z88K
+
+# JWT 配置
+jwt:
+  secret: campus-waste-classification-jwt-secret-key-2024-very-long-security-key-for-hs512-algorithm-requirement
+  expiration: 86400000
+
+# 系统配置
+system:
+  check-in-points: 10
+  quiz-points: 5
+  ai-recognition-points: 2
+  max-upload-size: 5
